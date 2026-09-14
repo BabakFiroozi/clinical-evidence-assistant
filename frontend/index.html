@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دستیار شواهد بالینی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F4EE;
+    --paper-raised: #FFFFFF;
+    --ink: #1C2B2E;
+    --ink-soft: #4C5C5C;
+    --teal: #0E4F54;
+    --teal-deep: #082F33;
+    --citation: #9C6B14;
+    --line: #DAD5C6;
+    --rust: #8A3324;
+    --rust-bg: #F3E6E1;
+    --tab-pubmed: #0E4F54;
+    --tab-trial: #5B4B8A;
+    --tab-fda: #9C6B14;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Vazirmatn', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .shell {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Naskh Arabic', serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-weight: 700;
+    font-size: 26px;
+    margin: 0;
+    color: var(--teal-deep);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tagline {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  .ask-panel {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    padding: 20px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 88px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 12px 14px;
+    line-height: 1.6;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+  }
+
+  .ask-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  button.submit {
+    background: var(--teal-deep);
+    color: var(--paper);
+    border: none;
+    padding: 11px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button.submit:hover:not(:disabled) { background: var(--teal); }
+  button.submit:disabled { background: var(--ink-soft); cursor: default; }
+
+  button.submit:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .examples {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .example-chip {
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .example-chip:hover { border-color: var(--teal); color: var(--teal); }
+
+  #status {
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    display: none;
+  }
+
+  #status.visible { display: block; }
+
+  #error {
+    margin-top: 28px;
+    background: var(--rust-bg);
+    border-right: 3px solid var(--rust);
+    color: var(--rust);
+    padding: 14px 16px;
+    font-size: 14px;
+    display: none;
+  }
+
+  #error.visible { display: block; }
+
+  #result { margin-top: 36px; display: none; }
+  #result.visible { display: block; }
+
+  .section-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .section-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .section-label-row .section-label {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .copy-btn.copied { border-color: var(--teal); color: var(--teal); }
+  .copy-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .summary-text {
+    font-size: 15.5px;
+    white-space: pre-wrap;
+  }
+
+  .disclaimer {
+    margin-top: 20px;
+    background: var(--rust-bg);
+    border-right: 3px solid var(--rust);
+    color: var(--rust);
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  .sources { margin-top: 32px; }
+
+  .source-card {
+    display: flex;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+
+  .source-card:last-child { border-bottom: none; }
+
+  .tab {
+    flex-shrink: 0;
+    width: 4px;
+    border-radius: 2px;
+  }
+
+  .tab.pubmed { background: var(--tab-pubmed); }
+  .tab.clinical_trial { background: var(--tab-trial); }
+  .tab.fda { background: var(--tab-fda); }
+
+  .source-body { flex: 1; }
+
+  .source-type {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  .source-title {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .source-title a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .source-title a:hover { border-color: var(--teal); color: var(--teal); }
+
+  .source-extra {
+    font-size: 12.5px;
+    color: var(--citation);
+    margin-top: 4px;
+  }
+
+  .no-sources {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 560px) {
+    .shell { padding: 32px 16px 64px; }
+    h1 { font-size: 21px; }
+    .ask-row { flex-direction: column; align-items: stretch; gap: 12px; }
+    button.submit { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <div>
+      <h1><span class="brand-mark">ط</span> دستیار شواهد بالینی</h1>
+      <div class="tagline">جست‌وجوی هم‌زمان در PubMed، ClinicalTrials.gov و openFDA — با ارجاع به منبع اصلی</div>
+    </div>
+  </header>
+
+  <div class="ask-panel">
+    <label class="field-label" for="question">سوال بالینی خود را بنویسید</label>
+    <textarea id="question" placeholder="مثلاً: آخرین کارآزمایی‌های فاز ۳ روی ایمونوتراپی سرطان ریه چیست؟"></textarea>
+    <div class="ask-row">
+      <span class="hint">Enter برای ارسال، Shift+Enter برای خط جدید</span>
+      <button class="submit" id="submitBtn">جست‌وجوی شواهد</button>
+    </div>
+    <div class="examples">
+      <button class="example-chip" data-q="تداخل دارویی وارفارین با آموکسی‌سیلین چیست؟">تداخل وارفارین و آموکسی‌سیلین</button>
+      <button class="example-chip" data-q="کارآزمایی‌های در حال جذب بیمار برای دیابت نوع ۲ کدام‌اند؟">کارآزمایی‌های دیابت نوع ۲</button>
+      <button class="example-chip" data-q="شواهد اخیر درباره متفورمین و کاهش وزن چیست؟">شواهد متفورمین و کاهش وزن</button>
+    </div>
+  </div>
+
+  <div id="status">در حال جست‌وجو در منابع علمی…</div>
+  <div id="error"></div>
+
+  <div id="result">
+    <div class="section-label-row">
+      <div class="section-label">خلاصه شواهد</div>
+      <button class="copy-btn" id="copyBtn" type="button">
+        <span id="copyBtnText">کپی جواب</span>
+      </button>
+    </div>
+    <div class="summary-text" id="summaryText"></div>
+    <div class="disclaimer" id="disclaimerText"></div>
+
+    <div class="sources">
+      <div class="section-label">منابع</div>
+      <div id="sourcesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = ''; // همون آدرسی که فرانت‌اند خودش ازش سرو می‌شه (چه لوکال، چه بعد از دیپلوی)
+
+  const questionEl = document.getElementById('question');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('status');
+  const errorEl = document.getElementById('error');
+  const resultEl = document.getElementById('result');
+  const summaryTextEl = document.getElementById('summaryText');
+  const disclaimerTextEl = document.getElementById('disclaimerText');
+  const sourcesListEl = document.getElementById('sourcesList');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyBtnText = document.getElementById('copyBtnText');
+
+  let lastResultData = null; // آخرین پاسخ کامل، برای کپی کردن
+
+  const TYPE_LABELS = {
+    pubmed: 'PubMed',
+    clinical_trial: 'ClinicalTrials.gov',
+    fda: 'openFDA',
+  };
+
+  document.querySelectorAll('.example-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      questionEl.value = chip.dataset.q;
+      questionEl.focus();
+    });
+  });
+
+  questionEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submitQuestion();
+    }
+  });
+
+  submitBtn.addEventListener('click', submitQuestion);
+
+  async function submitQuestion() {
+    const question = questionEl.value.trim();
+    if (!question) {
+      questionEl.focus();
+      return;
+    }
+
+    setLoading(true);
+    hideError();
+    resultEl.classList.remove('visible');
+
+    try {
+      const res = await fetch(`${API_BASE}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.detail || `خطای سرور (کد ${res.status})`);
+      }
+
+      const data = await res.json();
+      renderResult(data);
+    } catch (err) {
+      showError(err.message || 'ارتباط با سرور برقرار نشد. آیا بک‌اند در حال اجراست؟');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function renderResult(data) {
+    lastResultData = data;
+    resetCopyBtn();
+
+    summaryTextEl.textContent = data.summary || '';
+    disclaimerTextEl.textContent = data.disclaimer || '';
+
+    sourcesListEl.innerHTML = '';
+    if (!data.sources || data.sources.length === 0) {
+      sourcesListEl.innerHTML = '<div class="no-sources">منبع مشخصی برای این پاسخ بازیابی نشد.</div>';
+    } else {
+      data.sources.forEach((src) => {
+        const card = document.createElement('div');
+        card.className = 'source-card';
+
+        const tab = document.createElement('div');
+        tab.className = `tab ${src.type}`;
+
+        const body = document.createElement('div');
+        body.className = 'source-body';
+
+        const typeLabel = document.createElement('div');
+        typeLabel.className = 'source-type';
+        typeLabel.textContent = `${TYPE_LABELS[src.type] || src.type} · ${src.id}`;
+
+        const title = document.createElement('div');
+        title.className = 'source-title';
+        const link = document.createElement('a');
+        link.href = src.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = src.title || '(بدون عنوان)';
+        title.appendChild(link);
+
+        body.appendChild(typeLabel);
+        body.appendChild(title);
+
+        if (src.extra) {
+          const extra = document.createElement('div');
+          extra.className = 'source-extra';
+          extra.textContent = src.extra;
+          body.appendChild(extra);
+        }
+
+        card.appendChild(tab);
+        card.appendChild(body);
+        sourcesListEl.appendChild(card);
+      });
+    }
+
+    resultEl.classList.add('visible');
+  }
+
+  function setLoading(isLoading) {
+    submitBtn.disabled = isLoading;
+    submitBtn.textContent = isLoading ? 'در حال جست‌وجو…' : 'جست‌وجوی شواهد';
+    statusEl.classList.toggle('visible', isLoading);
+  }
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.add('visible');
+  }
+
+  function hideError() {
+    errorEl.classList.remove('visible');
+  }
+
+  function buildCopyText(data) {
+    const parts = [data.summary || ''];
+
+    if (data.sources && data.sources.length > 0) {
+      parts.push('\nمنابع:');
+      data.sources.forEach((src) => {
+        const label = TYPE_LABELS[src.type] || src.type;
+        parts.push(`- [${label} · ${src.id}] ${src.title || '(بدون عنوان)'} — ${src.url}`);
+      });
+    }
+
+    if (data.disclaimer) {
+      parts.push(`\n${data.disclaimer}`);
+    }
+
+    return parts.join('\n');
+  }
+
+  function resetCopyBtn() {
+    copyBtn.classList.remove('copied');
+    copyBtnText.textContent = 'کپی جواب';
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    if (!lastResultData) return;
+
+    const text = buildCopyText(lastResultData);
+
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (err) {
+      // Fallback برای مرورگرهایی که navigator.clipboard رو (مثلاً روی file://) محدود می‌کنن
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (fallbackErr) {
+        console.error('کپی کردن ناموفق بود:', fallbackErr);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    copyBtn.classList.add('copied');
+    copyBtnText.textContent = 'کپی شد ✓';
+    setTimeout(resetCopyBtn, 2000);
+  });
+</script>
+
+</body>
+</html>
